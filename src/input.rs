@@ -72,6 +72,12 @@ impl Touch {
     }
 }
 
+impl Default for State {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl State {
     pub fn new() -> State {
         State {
@@ -136,7 +142,9 @@ impl State {
                     WacomPen::Touch => {
                         self.tool_distance = if entering { 0 } else { 1 };
                         if self.current_tool.is_none() {
-                            eprintln!("Strange: got touch event, but current tool is not set! Defaulting to pen.");
+                            eprintln!(
+                                "Strange: got touch event, but current tool is not set! Defaulting to pen."
+                            );
                             self.current_tool = Some(Tool::Pen);
                         }
                         None
@@ -156,7 +164,7 @@ impl State {
                     let big_lift = self.tool_distance > 50;
                     let long_vertical_move = self
                         .last_pen_point
-                        .map_or(false, |p| (p.y as f32 - position.y).abs() > 80.0);
+                        .is_some_and(|p| (p.y as f32 - position.y).abs() > 80.0);
                     if (big_lift || long_vertical_move) && self.ink.len() > 0 {
                         self.current_tool.map(Gesture::Ink)
                     } else {
@@ -179,8 +187,7 @@ impl State {
                         };
 
                         let current_point = position.map(|x| x as i32);
-                        let last_point =
-                            mem::replace(&mut self.last_pen_point, Some(current_point));
+                        let last_point = self.last_pen_point.replace(current_point);
 
                         let time = now.duration_since(self.ink_start).as_secs_f32();
                         // TODO: just a little bit of debouncing here, removing points that are
@@ -214,7 +221,7 @@ impl State {
                         // This avoids a false touch from the palm when you just finish
                         // drawing and lift the hand.
                         // TODO: this still misses some palm
-                        let allowed = self.current_tool == None
+                        let allowed = self.current_tool.is_none()
                             && self.last_ink + Duration::from_millis(500) < now;
                         if allowed {
                             Some(Gesture::Tap(Touch { start, end }))

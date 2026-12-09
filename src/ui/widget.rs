@@ -1,18 +1,15 @@
 pub use crate::geom::*;
 
-use crate::ink::Ink;
-use crate::input::Touch;
 use libremarkable::cgmath::{EuclideanSpace, Point2, Vector2};
 
-use libremarkable::framebuffer::FramebufferDraw;
-
 use std::fmt::Debug;
-use std::hash::Hasher;
 
 use std::ops::{Deref, DerefMut};
 
-use crate::ui::canvas::{Fragment, Image};
+use crate::ink::Ink;
+use crate::input::Touch;
 use crate::ui::Frame;
+use crate::ui::canvas::{Fragment, Image};
 
 pub struct View<'a, M> {
     pub(crate) input: Option<&'a Action>,
@@ -25,7 +22,7 @@ impl<'a, M> View<'a, M> {
         self.frame.size()
     }
 
-    pub fn handlers(&mut self) -> Handlers<M> {
+    pub fn handlers(&mut self) -> Handlers<'_, M> {
         Handlers {
             input: self.input,
             messages: self.messages,
@@ -34,7 +31,7 @@ impl<'a, M> View<'a, M> {
         }
     }
 
-    pub fn split_off(&mut self, side: Side, offset: i32) -> View<M> {
+    pub fn split_off(&mut self, side: Side, offset: i32) -> View<'_, M> {
         View {
             input: self.input,
             messages: self.messages,
@@ -95,12 +92,12 @@ impl<M> Handlers<'_, M> {
     }
 
     pub fn on_swipe(&mut self, to_edge: Side, message: M) {
-        if let Some(a) = self.input {
-            if let Action::Touch(t) = a {
-                let center = t.midpoint();
-                if t.to_swipe() == Some(to_edge) && self.region.contains(center.map(|f| f as i32)) {
-                    self.messages.push(message);
-                }
+        if let Some(a) = self.input
+            && let Action::Touch(t) = a
+        {
+            let center = t.midpoint();
+            if t.to_swipe() == Some(to_edge) && self.region.contains(center.map(|f| f as i32)) {
+                self.messages.push(message);
             }
         }
     }
@@ -129,13 +126,12 @@ impl<M> Handlers<'_, M> {
     }
 
     pub fn on_ink(&mut self, message_fn: impl FnOnce(Ink) -> M) {
-        if let Some(a) = self.input {
-            if let Action::Ink(i) = a {
-                if self.region.contains(i.centroid().map(|f| f as i32)) {
-                    let ink = i.clone().translate(-self.origin.to_vec().map(|c| c as f32));
-                    self.messages.push(message_fn(ink));
-                }
-            }
+        if let Some(a) = self.input
+            && let Action::Ink(i) = a
+            && self.region.contains(i.centroid().map(|f| f as i32))
+        {
+            let ink = i.clone().translate(-self.origin.to_vec().map(|c| c as f32));
+            self.messages.push(message_fn(ink));
         }
     }
 
@@ -143,14 +139,13 @@ impl<M> Handlers<'_, M> {
     /// This is typically more appropriate for erasing, since if eg. we erase across two nearby regions
     /// we may want to trigger this for each of the two instead of just the "best match".
     pub fn on_erase(&mut self, message_fn: impl FnOnce(Ink) -> M) {
-        if let Some(a) = self.input {
-            if let Action::Erase(i) = a {
-                if self.region.intersect(i.bounds()).is_some() {
-                    let ink = i.clone().translate(-self.origin.to_vec().map(|c| c as f32));
-                    eprintln!("Erasing in region: {:?}", i.bounds());
-                    self.messages.push(message_fn(ink));
-                }
-            }
+        if let Some(a) = self.input
+            && let Action::Erase(i) = a
+            && self.region.intersect(i.bounds()).is_some()
+        {
+            let ink = i.clone().translate(-self.origin.to_vec().map(|c| c as f32));
+            eprintln!("Erasing in region: {:?}", i.bounds());
+            self.messages.push(message_fn(ink));
         }
     }
 }

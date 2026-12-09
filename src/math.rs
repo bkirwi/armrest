@@ -6,6 +6,7 @@ pub(crate) fn xy(p: Point3<f32>) -> Point2<f32> {
     Point2::new(p.x, p.y)
 }
 
+#[allow(unused)]
 pub(crate) fn xy_distance2(p0: Point3<f32>, p1: Point3<f32>) -> f32 {
     Point2::new(p0.x, p0.y).distance2(Point2::new(p1.x, p1.y))
 }
@@ -66,6 +67,7 @@ pub(crate) fn douglas_peucker(data: &Ink, distance: f32) -> Ink {
 
 /// The unidirectional hausdorff distance: the maximum distance between a point on stroke `a`
 /// and _any_ point on stroke `b`.
+#[allow(unused)]
 pub(crate) fn hausdorff_distance(a: &[Point3<f32>], b: &[Point3<f32>]) -> f32 {
     a.iter()
         .map(|&ap| {
@@ -85,6 +87,7 @@ pub(crate) fn hausdorff_distance(a: &[Point3<f32>], b: &[Point3<f32>]) -> f32 {
         .sqrt()
 }
 
+#[allow(unused)]
 pub(crate) fn min_distance(data: &Ink, distance: f32) -> Ink {
     let distance2 = distance * distance;
 
@@ -103,10 +106,10 @@ pub(crate) fn min_distance(data: &Ink, distance: f32) -> Ink {
                 }
             }
 
-            if let Some(last) = stroke.last() {
-                if last != last_kept {
-                    result.push(last.x, last.y, last.z);
-                }
+            if let Some(last) = stroke.last()
+                && last != last_kept
+            {
+                result.push(last.x, last.y, last.z);
             }
         }
 

@@ -4,9 +4,9 @@ use std::io::BufReader;
 use std::time::Instant;
 
 use libremarkable::cgmath::Point2;
-use libremarkable::framebuffer::cgmath::Vector2;
-use libremarkable::framebuffer::common::{color, DISPLAYHEIGHT, DISPLAYWIDTH};
 use libremarkable::framebuffer::FramebufferDraw;
+use libremarkable::framebuffer::cgmath::Vector2;
+use libremarkable::framebuffer::common::{DISPLAYHEIGHT, DISPLAYWIDTH, color};
 use once_cell::sync::Lazy;
 use rusttype::Font;
 use serde::{Deserialize, Serialize};
@@ -236,7 +236,7 @@ impl Applet for TodoApp {
             }
 
             Msg::Sort => {
-                self.entries.sort_by_key(Entry::sort_key);
+                self.entries.sort_by(|a, b| a.sort_key().cmp(&b.sort_key()));
             }
             Msg::Clear => {
                 self.entries.retain(|e| !e.checked);

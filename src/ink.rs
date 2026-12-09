@@ -274,7 +274,7 @@ impl Ink {
         for point in self.points.iter_mut() {
             point.x = (point.x - self.x_range.min) * ink_scale;
             point.y = (point.y - self.y_range.min) * ink_scale;
-            point.z = point.z - self.t_range.min;
+            point.z -= self.t_range.min;
         }
     }
 

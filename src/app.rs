@@ -2,7 +2,7 @@ use crate::input::{Gesture, Tool};
 use crate::ui::{Action, Screen, View, Widget};
 use crate::{input, math};
 use libremarkable::cgmath::Vector2;
-use libremarkable::framebuffer::common::{color, DISPLAYHEIGHT, DISPLAYWIDTH};
+use libremarkable::framebuffer::common::{DISPLAYHEIGHT, DISPLAYWIDTH, color};
 use libremarkable::framebuffer::core::Framebuffer;
 
 use libremarkable::framebuffer::FramebufferDraw;
@@ -57,7 +57,7 @@ impl Wakeup {
     }
 
     pub fn wakeup(&mut self) {
-        self.wakeup.send(InputEvent::Unknown {});
+        let _ = self.wakeup.send(InputEvent::Unknown {});
     }
 }
 
@@ -81,6 +81,12 @@ pub struct App {
     input_tx: mpsc::Sender<InputEvent>,
     input_rx: mpsc::Receiver<InputEvent>,
     pub dither: bool,
+}
+
+impl Default for App {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 impl App {
@@ -123,7 +129,7 @@ impl App {
             while screen.fixup() {
                 widget.render(View {
                     input: None,
-                    messages: messages,
+                    messages,
                     frame: screen.root(),
                 });
                 fixup_count += 1;
@@ -201,26 +207,26 @@ impl App {
                     widget.update(m);
                 }
 
-                if let Action::Ink(i) = &a {
-                    if i.len() > 0 {
-                        screen.push_annotation(i.bounds().pad(2), i.len() as u64);
-                    }
+                if let Action::Ink(i) = &a
+                    && i.len() > 0
+                {
+                    screen.push_annotation(i.bounds().pad(2), i.len() as u64);
                 }
-                if let Action::Erase(i) = &a {
-                    if i.len() > 0 {
-                        screen.push_annotation(i.bounds().pad(20), i.len() as u64);
-                    }
+                if let Action::Erase(i) = &a
+                    && i.len() > 0
+                {
+                    screen.push_annotation(i.bounds().pad(20), i.len() as u64);
                 }
 
                 should_render = true;
             }
 
             // We don't want to change anything if the user is currently interacting with the screen.
-            if gestures.current_ink().len() == 0 {
-                if let Ok(m) = rx.try_recv() {
-                    widget.update(m);
-                    should_render = true;
-                }
+            if gestures.current_ink().len() == 0
+                && let Ok(m) = rx.try_recv()
+            {
+                widget.update(m);
+                should_render = true;
             }
 
             // If the section of the app changes, flash the screen before redrawing.
@@ -329,7 +335,6 @@ impl<T: Applet> Widget for Component<T> {
         }
 
         // Normally, this shouldn't be borrowed already.
-        // If it is, there's some
         if let Ok(mut borrowed) = self.applet.try_borrow_mut() {
             for message in nested_messages {
                 if let Some(m) = borrowed.update(message) {

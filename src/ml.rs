@@ -365,21 +365,13 @@ pub trait LanguageModel {
 
 impl LanguageModel for &[char] {
     fn odds(&self, _prefix: &str, ch: char) -> f32 {
-        if self.contains(&ch) {
-            1.0
-        } else {
-            0.0
-        }
+        if self.contains(&ch) { 1.0 } else { 0.0 }
     }
 }
 
 impl LanguageModel for bool {
     fn odds(&self, _prefix: &str, _: char) -> f32 {
-        if *self {
-            1.0
-        } else {
-            0.0
-        }
+        if *self { 1.0 } else { 0.0 }
     }
 }
 

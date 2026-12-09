@@ -52,7 +52,7 @@ impl<'a> Canvas<'a> {
                 assert!(offset < 16, "offset {}", offset);
                 let level = (r5 + g6 + b5) as u8 >> 3;
                 assert!(level < 16);
-                if level >= DITHER_MATRIX[offset as usize] {
+                if level >= DITHER_MATRIX[offset] {
                     color::WHITE
                 } else {
                     color::BLACK

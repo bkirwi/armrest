@@ -8,9 +8,9 @@ use std::sync::mpsc;
 use std::{fs, thread};
 
 use libremarkable::cgmath::{EuclideanSpace, Point2};
-use libremarkable::framebuffer::cgmath::Vector2;
-use libremarkable::framebuffer::common::{color, DISPLAYHEIGHT, DISPLAYWIDTH};
 use libremarkable::framebuffer::FramebufferDraw;
+use libremarkable::framebuffer::cgmath::Vector2;
+use libremarkable::framebuffer::common::{DISPLAYHEIGHT, DISPLAYWIDTH, color};
 use rusttype::Font;
 
 use armrest::app::{App, Applet, Component, Sender};

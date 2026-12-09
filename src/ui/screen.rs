@@ -2,16 +2,16 @@ use crate::geom::{Region, Regional, Side};
 use crate::ink::Ink;
 use crate::ui::canvas::{Canvas, Fragment};
 use libremarkable::cgmath::{EuclideanSpace, Point2, Vector2};
+use libremarkable::framebuffer::PartialRefreshMode;
 use libremarkable::framebuffer::common::{
-    color, display_temp, dither_mode, mxcfb_rect, waveform_mode, DISPLAYHEIGHT, DISPLAYWIDTH,
-    DRAWING_QUANT_BIT,
+    DISPLAYHEIGHT, DISPLAYWIDTH, DRAWING_QUANT_BIT, color, display_temp, dither_mode, mxcfb_rect,
+    waveform_mode,
 };
 use libremarkable::framebuffer::core::Framebuffer;
-use libremarkable::framebuffer::PartialRefreshMode;
 use libremarkable::framebuffer::{FramebufferDraw, FramebufferRefresh};
 use std::any::TypeId;
-use std::collections::hash_map::DefaultHasher;
 use std::collections::HashMap;
+use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 
 /// Refresh the entire screen, including a flash to clear ghosting.
@@ -221,7 +221,7 @@ impl Screen {
             let removing = state.stale;
             let annotation_seq = state.sequence;
             let mut overwritten = false;
-            node.visit(annotation.region, |area, draw_seq, content| {
+            node.visit(annotation.region, |_area, draw_seq, content| {
                 // There are two cases that may need fixing up after a single draw call.
                 // First: if an annotation is removed, we need to redraw the region "under" it.
                 // TODO: in theory we can skip if the region was just redrawn anyways,
@@ -275,7 +275,7 @@ impl Screen {
                 }
             }
 
-            for region in to_refresh {
+            if let Some(region) = to_refresh {
                 if self.dither {
                     quick_refresh(&mut self.fb, region.rect());
                 } else {
@@ -314,7 +314,7 @@ impl Screen {
         self.full_refresh_requested = true;
     }
 
-    pub fn root(&mut self) -> Frame {
+    pub fn root(&mut self) -> Frame<'_> {
         for state in self.annotations.values_mut() {
             state.stale = true;
         }
@@ -422,7 +422,7 @@ impl<'a> Frame<'a> {
 
     /// Split a smaller canvas off from this one, at the given side and offset.
     /// The current frame is modified to represent the remaining area in the frame.
-    pub fn split_off(&mut self, side: Side, offset: i32) -> Frame {
+    pub fn split_off(&mut self, side: Side, offset: i32) -> Frame<'_> {
         let size = self.bounds.size();
         let split_value = match side {
             Side::Left => self.bounds.top_left.x + offset.min(size.x),
@@ -435,7 +435,7 @@ impl<'a> Frame<'a> {
             .node
             .children
             .get(self.index)
-            .map_or(true, |(s, v, _)| *s != side || *v != split_value);
+            .is_none_or(|(s, v, _)| *s != side || *v != split_value);
 
         if should_truncate {
             self.truncate();

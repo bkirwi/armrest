@@ -2,9 +2,6 @@ use crate::ink::Ink;
 use crate::math;
 use libremarkable::cgmath::{EuclideanSpace, MetricSpace, Point2, Vector2};
 
-use crate::ui::Region;
-use std::collections::BTreeSet;
-
 const N_POINTS: usize = 32;
 
 #[derive(Clone, Debug)]

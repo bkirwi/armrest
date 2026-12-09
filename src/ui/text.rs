@@ -1,9 +1,8 @@
 use crate::geom::Region;
 use crate::ui::{Canvas, Fragment, View, Void, Widget};
-use itertools::Itertools;
 use libremarkable::cgmath::{Point2, Vector2};
 use libremarkable::framebuffer::common::color;
-use rusttype::{point, Font, Point, PositionedGlyph, Scale};
+use rusttype::{Font, PositionedGlyph, Scale, point};
 use std::collections::hash_map::DefaultHasher;
 use std::fmt::{Debug, Formatter};
 use std::hash::{Hash, Hasher};
@@ -274,7 +273,7 @@ impl<'a, M> TextBuilder<'a, M> {
         let mut word_starts: Vec<f32> = vec![];
 
         let mut hasher = DefaultHasher::new();
-        for (_i, word) in self.words.into_iter().enumerate() {
+        for word in self.words.into_iter() {
             word_start += last_space;
             word_starts.push(word_start);
 
@@ -378,7 +377,7 @@ impl<'a, M> TextBuilder<'a, M> {
             self = self.space();
         }
 
-        for token in text.split_ascii_whitespace().intersperse(" ") {
+        for token in itertools::intersperse(text.split_ascii_whitespace(), " ") {
             match token {
                 " " => self = self.space(),
                 other => self = self.literal(other),
@@ -425,28 +424,28 @@ impl<'a, M> TextBuilder<'a, M> {
 
             // It's possible that the first remaining range extends into the current as well.
             // If so, split it in half and keep the first half.
-            if let Some((start, start_offset, end, _, message)) = self.on_input.first_mut() {
-                if *start < end_index {
-                    assert!(
-                        *end >= end_index,
-                        "Link should have been included fully in the current line! {} <= {} <= {} < {} ({})",
-                        index,
-                        start,
-                        end,
-                        end_index,
-                        split_index,
-                    );
-                    current_input.push((
-                        *start,
-                        *start_offset,
-                        end_index - 1,
-                        line.last().unwrap().width,
-                        message.clone(),
-                    ));
+            if let Some((start, start_offset, end, _, message)) = self.on_input.first_mut()
+                && *start < end_index
+            {
+                assert!(
+                    *end >= end_index,
+                    "Link should have been included fully in the current line! {} <= {} <= {} < {} ({})",
+                    index,
+                    start,
+                    end,
+                    end_index,
+                    split_index,
+                );
+                current_input.push((
+                    *start,
+                    *start_offset,
+                    end_index - 1,
+                    line.last().unwrap().width,
+                    message.clone(),
+                ));
 
-                    *start = end_index;
-                    *start_offset = 0.0;
-                }
+                *start = end_index;
+                *start_offset = 0.0;
             }
 
             for (s, _, e, _, _) in &mut current_input {
