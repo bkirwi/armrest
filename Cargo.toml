@@ -2,7 +2,7 @@
 name = "armrest"
 version = "0.1.0"
 authors = ["Ben Kirwin <ben@kirw.in>"]
-edition = "2018"
+edition = "2024"
 
 [dependencies]
 #libremarkable = { path = "../libremarkable", default-features = false, features = ['framebuffer']}
