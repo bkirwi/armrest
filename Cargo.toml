@@ -32,7 +32,7 @@ version = "0.8.0"
 features = ["embed_en-us"]
 
 [features]
-default = ["tflite"]
+default = []
 
 [[bin]]
 name = "ink-to-tensor"
