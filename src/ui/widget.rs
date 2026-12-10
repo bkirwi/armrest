@@ -144,7 +144,7 @@ impl<M> Handlers<'_, M> {
             && self.region.intersect(i.bounds()).is_some()
         {
             let ink = i.clone().translate(-self.origin.to_vec().map(|c| c as f32));
-            eprintln!("Erasing in region: {:?}", i.bounds());
+            log::info!("Erasing in region: {:?}", i.bounds());
             self.messages.push(message_fn(ink));
         }
     }

@@ -134,7 +134,7 @@ impl App {
                 });
                 fixup_count += 1;
                 if fixup_count >= 3 {
-                    eprintln!(
+                    log::info!(
                         "Bad news: the view has not quiesced after three iterations. \
                         This should be impossible if the view is stable; either the render method \
                         of the view is non-deterministic, or you've found a bug."
@@ -162,6 +162,8 @@ impl App {
 
         while let Ok(event) = self.input_rx.recv() {
             let start_time = Instant::now();
+
+            log::debug!("input event: {:?}", &event);
 
             let action = if matches!(event, InputEvent::Unknown { .. }) {
                 Some(Action::Unknown)
@@ -253,7 +255,7 @@ impl App {
                 should_render = false;
 
                 let draw_time = Instant::now();
-                eprintln!(
+                log::info!(
                     "render-loop gesture={:?} update={:?} render_first={:?} render_full={:?} refresh={:?}",
                     gesture_time - start_time,
                     handler_time - gesture_time,

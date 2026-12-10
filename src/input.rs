@@ -124,7 +124,7 @@ impl State {
     pub fn on_event(&mut self, event: InputEvent) -> Option<Gesture> {
         let mut now = Instant::now();
         if now.duration_since(self.last_event) > Duration::from_secs(15) {
-            eprintln!("Long interval since last input event; clearing state.");
+            log::info!("Long interval since last input event; clearing state.");
             *self = State::new();
             now = self.last_event;
         }
@@ -142,7 +142,7 @@ impl State {
                     WacomPen::Touch => {
                         self.tool_distance = if entering { 0 } else { 1 };
                         if self.current_tool.is_none() {
-                            eprintln!(
+                            log::info!(
                                 "Strange: got touch event, but current tool is not set! Defaulting to pen."
                             );
                             self.current_tool = Some(Tool::Pen);
@@ -150,7 +150,7 @@ impl State {
                         None
                     }
                     WacomPen::Stylus | WacomPen::Stylus2 => {
-                        eprintln!("Got unexpected stylus event.");
+                        log::info!("Got unexpected stylus event.");
                         None
                     }
                 },
@@ -177,7 +177,7 @@ impl State {
                     tilt: _,
                 } => {
                     if self.tool_distance != 0 {
-                        eprintln!("Spurious draw event at point: {:?}", position);
+                        log::info!("Spurious draw event at point: {:?}", position);
                         None
                     } else {
                         self.last_ink = now;

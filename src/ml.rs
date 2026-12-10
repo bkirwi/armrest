@@ -321,7 +321,7 @@ impl<'a, I: Input> Recognizer<'a, I> {
 
         let decoded_instant = Instant::now();
 
-        eprintln!(
+        log::info!(
             "Recognition timings: prepare={:?}, interpret={:?}, decode={:?}. (Size {}/{})",
             prepared_instant - start_instant,
             interpreted_instant - prepared_instant,

@@ -1,4 +1,3 @@
-
 use libremarkable::cgmath::Point2;
 use libremarkable::framebuffer::FramebufferDraw;
 use libremarkable::framebuffer::cgmath::Vector2;
@@ -73,6 +72,8 @@ impl Applet for TestApp {
 }
 
 fn main() {
+    env_logger::init();
+
     let mut app = app::App::new();
 
     let widget = TestApp;

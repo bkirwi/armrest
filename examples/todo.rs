@@ -266,7 +266,7 @@ impl Applet for TodoApp {
 
         let written = Instant::now();
 
-        eprintln!(
+        log::info!(
             "todo-update update={:?} write={:?}",
             updated - start,
             written - updated
